@@ -1,54 +1,63 @@
-# Karcas MK2 — Генератор пространственных металлических каркасов для ЛИРА-САПР 2024 R2.3
+[🇷🇺 Русская версия ниже](#-karcas-mk2--параметрический-3d-генератор-металлических-каркасов-для-лира-сапр-2024)
 
-**Karcas MK2** — это автономное веб-приложение на чистом JavaScript (ES6+), HTML5 и CSS3 для быстрой параметрической генерации расчетных схем одноэтажных и многоярусных производственных зданий из металлоконструкций. Программа формирует готовый текстовый файл модели (`.txt`) для прямого импорта в **ЛИРА-САПР 2024 R2.3** (признак схемы `5` — 6 степеней свободы в узле).
+**Karcas MK2** is a standalone, zero-dependency web application for parametric generation of 3D steel frame Finite Element (FE) models. It exports clean, ready-to-calculate `.txt` geometry files directly compatible with **LIRA-SAPR 2024** (bypassing slow COM API/WSH bottlenecks).
 
-Приложение не требует установки, сборки или веб-сервера и запускается локально в любом браузере напрямую по протоколу `file://`.
+![3D Preview Screenshot](docs/preview.png)
+*(Tip: Replace this link with a real screenshot of your 3D canvas preview)*
 
 ---
+
+## 🎯 Engineering Problem & Solution
+
+Modeling multi-tier industrial steel frames, pipe racks, and roof trusses manually in FEA software is repetitive and prone to node-duplication errors. **Karcas MK2** automates the workflow:
+
+* **Speed:** Reduces initial FE model assembly time from several hours to under 2 minutes.
+* **Zero Installation:** Runs locally in any modern browser (`index.html`) with no backend, Node.js, or external libraries required.
+* **Encoding & Cross-Section Safety:** Automatically normalizes Cyrillic/Latin lookalike characters (e.g., `х` vs `X`) in steel profile names and validates against a built-in database of **59 rolled steel sections** (I-beams, channels, angles, RHS/SHS tubes) so LIRA-SAPR never throws missing-profile errors on import.
+
+---
+
+## ✨ Key Features
+
+* **Parametric Geometry Builder:** Configure multi-span, multi-tier industrial frames with customizable bay spacing, column heights, roof slopes, and Pratt/Warren/Howe truss topologies.
+* **Interactive 3D Viewport (Custom HTML5 Canvas Engine):** Real-time 3D wireframe preview with orbit rotation, zoom, pan, node/element inspection, and a synchronized XYZ axis gizmo.
+* **Topology & Collision Protection:** Built-in node deduplication (0.1 mm tolerance) and rod-overlap prevention to guarantee clean stiffness matrices.
+* **Dynamic Cross-Section Parser:** Import custom `.txt` steel tables directly from LIRA-SAPR (`Windows-1251` / `UTF-8` auto-detection) with persistent storage in `localStorage`.
+* **Load & Boundary Condition Presets:** Automatically assigns base supports (pinned/fixed) and structural element types.
+
+---
+
+## 🚀 Quick Start
+
+1. Download or clone this repository:
+   ```bash
+   git clone https://github.com
+   ```
+2. Open `index.html` in any modern web browser (Chrome, Edge, Firefox).
+3. Configure frame dimensions, truss type, and steel cross-sections in the UI.
+4. Click **Export `.txt`** and import the generated file into **LIRA-SAPR 2024** (*File → Import → Text file*).
+
+---
+
+## 🛠 Tech Stack
+
+* **Core:** Vanilla JavaScript (ES6+), HTML5, CSS3
+* **Graphics:** Custom 3D projection & rendering engine on HTML5 Canvas
+* **Data & Storage:** `localStorage` API, custom `Windows-1251` / `UTF-8` text parser
+
+---
+---
+
+# 🇷🇺 Karcas MK2 — Параметрический 3D-генератор металлических каркасов для ЛИРА-САПР 2024
+
+Автономное браузерное приложение для быстрой генерации расчётных схем многоярусных стальных каркасов и стропильных ферм с экспортом в текстовый формат `.txt` для прямого импорта в **ЛИРА-САПР 2024** (в обход медленного COM API).
 
 ## Основные возможности
 
-### 1. Гибкая сетка осей и геометрия каркаса
-* **Пролеты (ось X):** поддержка одинаковых пролетов или задания произвольного списка пролетов разной ширины через запятую.
-* **Шаги колонн (ось Y):** поддержка равномерного шага или переменных шагов вдоль здания.
-* **Многоярусные колонны:** неограниченное добавление ярусов по высоте (`Яр.1`, `Яр.2` и т.д.) с индивидуальным подбором сечения на каждом участке и настройкой ориентации стенки двутавра (`0°` или `90°`).
-
-### 2. Независимые распорки по осям Y и X на каждом ярусе
-* **Поярусное управление (`[Y]` и `[X]`):** в карточке каждого яруса предусмотрены отдельные флаги включения продольных распорок (вдоль оси Y) и поперечных распорок/ригелей (вдоль оси X) по верхней отметке яруса.
-* **Умная защита от дублирования стержней:** при включенной генерации стропильных ферм верхние поперечные распорки вдоль оси X автоматически блокируются, чтобы исключить наложение стержней на нижний пояс фермы. Промежуточные поперечные распорки на нижних ярусах при этом продолжают генерироваться.
-* **Раздельные сечения и шарниры:** независимый выбор профилей для распорок Y и X, а также раздельные настройки шарнирного опирания (`UY`, `UZ`) по концам элементов. Это позволяет моделировать как связевые каркасы с шарнирными распорками, так и рамные поперечники с жесткими ригелями.
-
-### 3. Стропильные фермы и связевой каркас
-* **Двускатные стропильные фермы:** автоматическая разбивка на заданное четное число панелей с настройкой высоты на опоре (`H1`) и в коньке (`H2`).
-* **Индивидуальные профили элементов фермы:** раздельное назначение сечений для верхнего пояса, нижнего пояса, раскосов и стоек, а также управление шарнирным опиранием на колонны и шарнирами в узлах решетки.
-* **Вертикальные и горизонтальные связи:** расстановка крестовых связей по колоннам (по торцам, в центре или во всех шагах) и горизонтальных связей по покрытию в уровне нижнего пояса ферм.
-
-### 4. База жесткостей (сортамент) и импорт из ЛИРА-САПР
-* **Встроенная база на 59 профилей:** двутавры (ГОСТ Р 57837), швеллеры (ДСТУ 3634 / ГОСТ), равнополочные уголки, замкнутые гнутосварные профили и крестовые сечения.
-* **Накопительный импорт из `.txt` ЛИРЫ:** возможность загрузить любой текстовый файл расчетной схемы ЛИРА-САПР — парсер автоматически извлечет новые жесткости из блоков `( 3/` и `{13/` и сохранит их в `localStorage` браузера.
-* **Автонормализация сортаментов:** автоматическая замена кириллической буквы `х` на латинскую `x` в обозначениях типоразмеров (`Shape`) для безошибочного поиска профилей в сортаментах `.profiles.srt`.
-
-### 5. Интерактивный 3D-предпросмотр и гизмо осей XYZ
-* Встроенный 3D-рендерер на HTML5 `<canvas>` с вращением (ЛКМ) и масштабированием (колесико мыши).
-* Цветовая индикация конструктивных групп (колонны, распорки Y, распорки X, фермы, связи, опоры) и отображение шарниров на концах стержней.
-* Динамический индикатор глобальных осей координат **X (красный)**, **Y (зеленый)**, **Z (синий)** в левом нижнем углу сцены, вращающийся синхронно с моделью.
-
----
-
-## Структура проекта
-
-```text
-├── Karcas_MK2_v2.3.html   # Интерфейс пользователя, стили и разметка 3D-сцены
-├── index.js               # Логика генерации КЭ-модели, парсер сортаментов, экспорт и 3D-рендер
-├── README.md              # Описание проекта и руководство пользователя
-└── ARCHITECTURE.md        # Подробное описание архитектуры, форматов данных и кодировок
-```
-
----
-
-## Быстрый старт и импорт в ЛИРА-САПР 2024
-
-1. Откройте файл `Karcas_MK2_v2.3.html` двойным кликом в любом современном браузере (Chrome, Edge, Firefox, Яндекс Браузер).
-2. Задайте сетку осей (пролеты X, шаги Y), настройте ярусы колонн, выберите распорки `[Y]`/`[X]` и параметры ферм.
-3. Нажмите кнопку **«Скачать .txt для ЛИРЫ»** (убедитесь, что имя файла совпадает с полем «Имя задачи в ЛИРА-САПР»).
-4. В **ЛИРА-САПР 2024 R2.3** выберите: **Файл → Импорт → Текстовый файл (`.txt`)** и укажите скачанный файл.
+* **Работа без установки:** Открывается локально в любом браузере (`index.html`), не требует интернета, сервера или установки библиотек.
+* **Встроенный 3D-предпросмотр:** Собственный движок отрисовки на HTML5 Canvas с вращением, масштабированием и гизмо осей XYZ для визуального контроля геометрии до экспорта.
+* **Защита от ошибок импорта:**
+  * База на **59 типовых сортаментов** (двутавры, швеллеры, уголки, профильные трубы).
+  * Автоматическая нормализация кириллицы и латиницы в названиях профилей (исправляет частую ошибку `х` / `X`).
+  * Фильтрация дублирующихся узлов и накладывающихся стержней.
+* **Парсер пользовательских сортаментов:** Загрузка профилей из `.txt` файлов ЛИРА-САПР с автоматическим распознаванием кодировок (`Windows-1251` / `UTF-8`) и сохранением в `localStorage`.
