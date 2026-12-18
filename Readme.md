@@ -7,7 +7,7 @@
 
 ---
 
-## 🎯 Engineering Problem & Solution
+##  Engineering Problem & Solution
 
 Modeling multi-tier industrial steel frames, pipe racks, and roof trusses manually in FEA software is repetitive and prone to node-duplication errors. **Karcas MK2** automates the workflow:
 
@@ -17,7 +17,7 @@ Modeling multi-tier industrial steel frames, pipe racks, and roof trusses manual
 
 ---
 
-## ✨ Key Features
+##  Key Features
 
 * **Parametric Geometry Builder:** Configure multi-span, multi-tier industrial frames with customizable bay spacing, column heights, roof slopes, and Pratt/Warren/Howe truss topologies.
 * **Interactive 3D Viewport (Custom HTML5 Canvas Engine):** Real-time 3D wireframe preview with orbit rotation, zoom, pan, node/element inspection, and a synchronized XYZ axis gizmo.
@@ -27,7 +27,7 @@ Modeling multi-tier industrial steel frames, pipe racks, and roof trusses manual
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 1. Download or clone this repository:
    ```bash
@@ -39,7 +39,7 @@ Modeling multi-tier industrial steel frames, pipe racks, and roof trusses manual
 
 ---
 
-## 🛠 Tech Stack
+##  Tech Stack
 
 * **Core:** Vanilla JavaScript (ES6+), HTML5, CSS3
 * **Graphics:** Custom 3D projection & rendering engine on HTML5 Canvas
